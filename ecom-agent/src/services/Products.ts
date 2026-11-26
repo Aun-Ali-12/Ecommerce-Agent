@@ -1,103 +1,8 @@
-// //Base url:
-// const baseUrl = "https://bustangi.pk/";
-// const TTL = 15 * 60 * 1000;
-
-// //Collection handles
-// const collections = [
-//   "casual-khussa",
-//   "fancy-khussa",
-//   "loafers",
-//   "kohlapuris",
-//   "abayas",
-// ];
-
-// type Item = {
-//   handle: string;
-//   title: string;
-//   price: number;
-//   comparePrice: number | null;
-//   categories: string[];
-//   sizes: { size: string; available: boolean }[];
-//   available: boolean;
-//   image: string | null;
-//   url: string;
-// };
-
-// let cache: { at: number; items: Item[] } | null = null;
-
-// async function fetchProducts(path: string): Promise<any[]> {
-//   const out: any[] = [];
-//   for (let page = 1; ; page++) {
-//     //url to fetch
-//     const url = `${baseUrl}${path}?limit=250&page=${page}`;
-
-//     //fetch response
-//     const res = await fetch(url, {
-//       headers: { "User-Agent": "Mozilla/5.0 (practice project)" },
-//     });
-
-//     //first get text
-//     const text = await res.text();
-//     if (!res.ok || !text.trim()) {
-//       console.warn(
-//         `Skip: ${url} | status ${res.status} | body length ${text.length}`,
-//       );
-//       break;
-//     }
-
-//     let data: any;
-//     try {
-//       data = JSON.parse(text);
-//     } catch {
-//       console.warn(
-//         `JSON nahi hai: ${url} | shuru ka text: ${text.slice(0, 80)}`,
-//       );
-//       break;
-//     }
-
-//     if (!data.products?.length) break;
-//     out.push(...data.products);
-//     await new Promise((r) => setTimeout(r, 500));
-//   }
-//   return out;
-// }
-
-// export async function getCatalog(): Promise<Item[]> {
-//    if (cache && Date.now() - cache.at < TTL) return cache.items;
-
-//   const allProducts = await fetchProducts("/products.json");
-
-//   //categories
-//   const cats = new Map<string, string[]>();
-
-//   //Extract out category collections of product
-//   for (const c of collections) {
-//     for (const p of await fetchProducts(`/collections/${c}/product.json`)) {
-//       cats.set(p.handle, [...(cats.get(p.handle) ?? []), c]);
-//     }
-//   }
-//   const items: Item[] = allProducts.map((p) => ({
-//     handle: p.handle,
-//     title: p.title,
-//     price: Math.min(...p.variants.map((v: any) => Number(v.price))),
-//     categories: cats.get(p.handle) ?? [],
-//     comparePrice: Number(p.variants[0]?.compare_at_price) || null,
-//     sizes: p.variants.map((v: any) => ({
-//       size: v.option2 ?? v.option1,
-//       available: v.available,
-//     })),
-//     available: p.variants.some((v: any) => v.available),
-//     image: p.images[0]?.src ?? null,
-//     url: `${baseUrl}/products/${p.handle}`,
-//   }));
-//   cache = { at: Date.now(), items };
-//   return items;
-// }
-
 //Vaiant Type Form
-type Variant = {
+export type Variant = {
   option1: string | null;
   option2: string | null;
+  option3: string | null;
   price: string;
   compare_at_price: string | null;
   available: boolean;
@@ -115,18 +20,6 @@ export type Product = {
 //ProductResponse Type Form
 type ProductResponse = {
   products: Product[];
-};
-
-//Item Type Form
-type Item = {
-  handle: string;
-  title: string;
-  price: number;
-  compare_at_price: number | null;
-  sizes: { size: boolean | null; available: boolean }[];
-  available: boolean;
-  image: string | null;
-  url: string;
 };
 
 // base url
@@ -179,7 +72,6 @@ export async function fetchAll(path: string): Promise<Product[]> {
     all.push(...products);
 
     if (products.length < LIMIT) {
-      console.log("This page is last page", page);
       break;
     }
     await sleep(500);

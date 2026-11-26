@@ -1,5 +1,5 @@
 import { fetchAll, sleep } from "./Products.js";
-import type { Product } from "./Products.js";
+import type { Variant, Product } from "./Products.js";
 
 const BASE = "https://bustangi.pk";
 const TTL = 15 * 60 * 1000;
@@ -32,15 +32,25 @@ export type Item = {
   price: number;
   comparePrice: number | null;
   categories: string[];
-  sizes: { size: string | null; available: boolean }[];
+  sizes: { size: string | null; color: string | null; available: boolean }[];
   available: boolean;
   image: string | null;
   url: string;
 };
 
-const categoryMap = new Map<string, string[]>();
+function splitOptions(v: Variant): {
+  size: string | null;
+  color: string | null;
+} {
+  const values = [v.option1, v.option2, v.option3].filter(
+    (x): x is string => !!x && x !== "Default Title",
+  );
+  const size = values.find((x) => /\d/.test(x)) ?? null;
+  const color = values.find((x) => x !== size) ?? null;
+  return { size, color };
+}
 
-function toItem(p: Product, categoryMap: Map<string, string[]>): Item {
+export function toItem(p: Product, categoryMap: Map<string, string[]>): Item {
   const prices = p.variants.map((v) => Number(v.price));
   return {
     handle: p.handle,
@@ -48,8 +58,16 @@ function toItem(p: Product, categoryMap: Map<string, string[]>): Item {
     price: Math.min(...prices),
     comparePrice: Number(p.variants[0]?.compare_at_price) || null,
     categories: categoryMap.get(p.handle) ?? [],
+    // sizes: p.variants.map((v) => {
+    //   const sizeIsFirst = looksLikeSize(v.option1);
+    //   return {
+    //     size: sizeIsFirst ? v.option1 : v.option2,
+    //     color: sizeIsFirst ? v.option1 : v.option2,
+    //     available: v.available,
+    //   };
+    // }),
     sizes: p.variants.map((v) => ({
-      size: v.option2 ?? v.option1,
+      ...splitOptions(v),
       available: v.available,
     })),
     available: p.variants.some((v) => v.available),
@@ -61,7 +79,7 @@ function toItem(p: Product, categoryMap: Map<string, string[]>): Item {
 //cache
 let cache: { at: number; items: Item[] } | null = null;
 
-async function getCatalog() {
+export async function getCatalog() {
   //time is not exceeded
   if (cache && Date.now() - cache.at < TTL) {
     return cache.items;
