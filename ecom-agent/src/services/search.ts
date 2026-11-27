@@ -7,6 +7,7 @@ type SearchParams = {
   minPrice?: number;
   maxPrice?: number;
   size?: string;
+  colors?: string[];
   onlyInStock?: boolean;
 };
 
@@ -32,6 +33,7 @@ export async function searchProducts(
     minPrice,
     maxPrice,
     size,
+    colors,
     onlyInStock = true,
   } = params;
 
@@ -70,16 +72,36 @@ export async function searchProducts(
     matches = matches.filter((i) => i.price <= maxPrice);
   }
 
+  //for color
+  if (colors && colors.length > 0) {
+    //user's wanted/asked color
+    const userWantedColor = colors.map((c) => c.toLowerCase());
+
+    matches = matches.filter((i) => {
+      //color options we have in remaining catalog(matches variable)
+      const optionColors = i.sizes.map((c) => c.color ?? "").join(" ");
+
+      //text is every color with its title as well and then to lower case
+      const text = `${optionColors} ${i.title}`.toLowerCase();
+
+      //checks if text includes color asked by the user
+      return userWantedColor.some((w) => text.includes(w));
+    });
+    console.log(
+      `[search] colors ${userWantedColor.join(", ")} ke baad: ${matches.length} ${matches.map((i) => i.title)}`,
+    );
+  }
+
   //size check
   if (size) {
     //filter on remaining catalog, and then some map on sizes
     matches = matches.filter((i) =>
-        i.sizes.some(
-            //sizeMatches func, receives remaining catalog sizes and user asked size
-            //Sec condition, if product is available
-            //use of onlyInStock is, to flag it as true if there is not validation for availability of that particular size
-            (s) => sizeMatches(s.size, size) && (!onlyInStock || s.available),
-        )
+      i.sizes.some(
+        //sizeMatches func, receives remaining catalog sizes and user asked size
+        //Sec condition, if product is available
+        //use of onlyInStock is, to flag it as true if there is not validation for availability of that particular size
+        (s) => sizeMatches(s.size, size) && (!onlyInStock || s.available),
+      ),
     );
   } else if (onlyInStock) {
     matches = matches.filter((i) => i.available);
