@@ -40,8 +40,6 @@ export async function searchProducts(
   //after function call, we use it to match product and reassign if product filter matches
   let matches = await getCatalog();
 
-  console.log(matches);
-
   //for category check
   if (category) {
     // categories: [ 'casual khussa', 'fancy khussa', 'khussa', 'loafers' ],
@@ -56,10 +54,12 @@ export async function searchProducts(
   //for category check
   if (keyword) {
     //user's article name
-    const k = keyword.toLowerCase();
+    const k = keyword.toLowerCase().split(/\s+/).filter(Boolean);
 
     //filters out user's article from remaining collection (remaining collection is in matches)
-    matches = matches.filter((i) => i.title.toLowerCase().includes(k));
+    matches = matches.filter((i) =>
+      k.every((w) => i.title.toLowerCase().includes(w)),
+    );
   }
 
   //for min Price:
@@ -87,9 +87,6 @@ export async function searchProducts(
       //checks if text includes color asked by the user
       return userWantedColor.some((w) => text.includes(w));
     });
-    console.log(
-      `[search] colors ${userWantedColor.join(", ")} ke baad: ${matches.length} ${matches.map((i) => i.title)}`,
-    );
   }
 
   //size check
