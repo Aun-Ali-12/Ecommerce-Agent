@@ -1,4 +1,4 @@
-//Vaiant Type Form
+//Variant Type Form
 export type Variant = {
   option1: string | null;
   option2: string | null;
@@ -27,14 +27,16 @@ const BaseUrl = "https://bustangi.pk";
 // limit to fetch products
 const LIMIT = 250;
 
-//Fetches Page
+//Fetches Single Page
 async function fetchPage(path: string, page: number): Promise<Product[]> {
   const url = `${BaseUrl}${path}?limit=${LIMIT}&page=${page}`;
   const res = await fetch(url);
   const text = await res.text();
 
   if (!res.ok || !text.trim()) {
-    console.log("[fetchPage] SKIP: Body or Status is not valid");
+    console.log(
+      `[fetchPage] SKIP:${url} | Status: ${res.status} | Text: ${text.length}`,
+    );
     return [];
   }
 
@@ -59,7 +61,7 @@ export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 //Fetch All Pages
 export async function fetchAll(path: string): Promise<Product[]> {
-  let all: Product[] = [];
+  const all: Product[] = [];
   const MAX_PAGES = 20;
   for (let page = 1; page <= MAX_PAGES; page++) {
     const products = await fetchPage(path, page);
@@ -79,5 +81,3 @@ export async function fetchAll(path: string): Promise<Product[]> {
 
   return all;
 }
-
-await fetchAll("/products.json");

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { json } from "stream/consumers";
 
 //Shape of card
 type Card = {

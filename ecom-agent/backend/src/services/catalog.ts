@@ -38,18 +38,22 @@ export type Item = {
   url: string;
 };
 
+//filters out and assigns color and size
 function splitOptions(v: Variant): {
   size: string | null;
   color: string | null;
 } {
+  //makes list of all 3 and removes null and "Default Title"
   const values = [v.option1, v.option2, v.option3].filter(
     (x): x is string => !!x && x !== "Default Title",
   );
+  // finds number from list which willbe size 
   const size = values.find((x) => /\d/.test(x)) ?? null;
   const color = values.find((x) => x !== size) ?? null;
   return { size, color };
 }
 
+//creates product
 export function toItem(p: Product, categoryMap: Map<string, string[]>): Item {
   const prices = p.variants.map((v) => Number(v.price));
   return {
@@ -97,18 +101,5 @@ export async function getCatalog() {
   cache = { at: Date.now(), items };
   return items;
 }
-
-// console.time("First call");
-const item = await getCatalog();
-// console.timeEnd("First call");
-
-// console.time("doosri call");
-await getCatalog();
-// console.timeEnd("doosri call");
-
-console.log("Item Length", item.length);
-// console.log(
-//   "Bina category:",
-//   item.filter((i) => i.categories.length === 0).length,
-// );
-// console.log("Pehla item:", JSON.stringify(item[0], null, 2));
+// const item = await getCatalog();
+// await getCatalog();

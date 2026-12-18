@@ -16,6 +16,7 @@ import type { Session } from "./session.js";
 
 type Ctx = { knownPrices: Set<number> };
 
+// search_product tool
 const search_product = tool({
   name: "search_product",
   description: "Searches bustangi.pk products through live catalog",
@@ -55,6 +56,7 @@ const search_product = tool({
         "By default, it is false. Pass true only when there is availability requirement or availablility query regarding product by customer",
       ),
   }),
+  
   //RunContext gives access to user's data
   execute: async function (input, runContext?: RunContext<Ctx>) {
     console.log("Search Product Tool Call\n");
@@ -213,14 +215,7 @@ export async function handleMessage(session: Session, q: string) {
     if (!out) {
       return { message: "No data found, try again", data: [] };
     }
-    // console.log("Message:", out.message);
-    // console.log(
-    //   "Cards:",
-    //   JSON.stringify(await buildCards(out.product_handles), null, 2),
-    // );
-    // console.log(
-    //   `Final Output Message: \n ${JSON.stringify(result.finalOutput)}`,
-    // );
+
     return {
       message: out.message,
       data: await buildCards(out.product_handles),
